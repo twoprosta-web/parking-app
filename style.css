@@ -1,0 +1,382 @@
+/* =========================================
+   1. БАЗОВЫЕ СТИЛИ И КОНТЕЙНЕР
+   ========================================= */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f1f5f9;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 480px;
+    background: #ffffff;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.05);
+}
+
+/* =========================================
+   2. УПРАВЛЕНИЕ ЭКРАНАМИ
+   ========================================= */
+.screen {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #ffffff;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+    overflow-y: auto; 
+    z-index: 1;
+    padding-bottom: 20px; /* Убрано 150px, которое растягивало экран */
+}
+
+.screen.hidden-right { transform: translateX(100%); opacity: 0; pointer-events: none; z-index: 0; }
+.screen.hidden-left  { transform: translateX(-20%); opacity: 0; pointer-events: none; z-index: 0; }
+.screen.active       { transform: translateX(0);    opacity: 1; pointer-events: all;   z-index: 10; }
+
+/* =========================================
+   3. HEADER
+   ========================================= */
+.header {
+    height: 56px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.back-btn {
+    width: 36px; height: 36px;
+    background: none; border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+.back-btn:hover { background: #e2e8f0; }
+.back-btn svg   { width: 20px; height: 20px; stroke: #0f172a; }
+
+.header-title { font-size: 16px; font-weight: 600; color: #0f172a; }
+
+/* =========================================
+   4. SEARCH BAR
+   ========================================= */
+.search-bar {
+    margin: 16px;
+    height: 44px;
+    background: #f1f5f9;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+}
+.search-icon {
+    width: 18px; height: 18px;
+    border: 2px solid #94a3b8;
+    border-radius: 50%;
+    position: relative;
+}
+.search-icon::after {
+    content: ''; position: absolute; bottom: -4px; right: -4px;
+    width: 6px; height: 2px; background: #94a3b8; transform: rotate(45deg);
+}
+.search-bar span { color: #94a3b8; font-size: 14px; }
+
+/* =========================================
+   5. MAP AREA & MARKERS
+   ========================================= */
+.map-area {
+    height: 460px;
+    background: #e2e8f0;
+    position: relative;
+    overflow: hidden;
+}
+.map-street { position: absolute; background: #ffffff; }
+.map-street.h1 { width: 100%; height: 16px; top: 120px; left: 0; transform: rotate(-3deg); }
+.map-street.h2 { width: 100%; height: 12px; top: 280px; left: 0; transform: rotate(1deg); }
+.map-street.v1 { width: 14px; height: 100%; top: 0; left: 100px; }
+.map-street.v2 { width: 14px; height: 100%; top: 0; left: 250px; transform: rotate(2deg); }
+
+.parking-marker {
+    position: absolute;
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: white;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 2px solid white;
+    z-index: 5;
+}
+.parking-marker:hover { transform: scale(1.15); }
+.parking-marker.free  { background: #22c55e; box-shadow: 0 2px 8px rgba(34,197,94,0.4); }
+.parking-marker.busy  { background: #ef4444; box-shadow: 0 2px 8px rgba(239,68,68,0.3); }
+
+.user-location {
+    position: absolute;
+    width: 16px; height: 16px;
+    background: #3b82f6;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.4);
+    z-index: 4;
+}
+.user-location::after {
+    content: ''; position: absolute; top: -12px; left: -12px;
+    width: 36px; height: 36px; background: #3b82f6;
+    border-radius: 50%; opacity: 0.15; animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.15; }
+    50%      { transform: scale(1.5); opacity: 0; }
+}
+
+.fab {
+    position: absolute; bottom: 16px; right: 16px;
+    width: 48px; height: 48px;
+    background: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    cursor: pointer; z-index: 10; border: none;
+    transition: transform 0.2s;
+}
+.fab:hover { transform: scale(1.05); }
+.fab svg   { width: 20px; height: 20px; }
+
+/* =========================================
+   6. BOTTOM SHEET (SCREEN 1)
+   ========================================= */
+.bottom-sheet {
+    background: white;
+    border-radius: 24px 24px 0 0;
+    padding: 12px 20px 32px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    position: relative; z-index: 20;
+}
+.sheet-handle { width: 40px; height: 4px; background: #cbd5e1; border-radius: 2px; margin: 0 auto 16px; }
+.sheet-title    { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+.sheet-subtitle { font-size: 14px; color: #64748b; margin-bottom: 16px; }
+
+.filters { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+.filter-chip {
+    padding: 8px 16px; background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 20px; font-size: 13px; color: #334155;
+    white-space: nowrap; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+}
+.filter-chip:hover, .filter-chip.active { background: #0ea5e9; color: white; border-color: #0ea5e9; }
+
+/* =========================================
+   7. КНОПКИ И СОСТОЯНИЯ
+   ========================================= */
+.btn-primary {
+    width: 100%; height: 52px;
+    background: #0ea5e9; border: none; border-radius: 12px;
+    color: white; font-size: 16px; font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer; transition: background 0.2s, transform 0.1s;
+}
+.btn-primary:hover { background: #0284c7; }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-disabled {
+    background: #cbd5e1 !important;
+    cursor: not-allowed !important;
+    pointer-events: none;
+}
+
+/* =========================================
+   8. DETAILS SCREEN (SCREEN 2)
+   ========================================= */
+.details-map {
+    height: 280px; background: #e2e8f0; position: relative; overflow: hidden;
+}
+.details-map .map-street.h1 { top: 80px; }
+.details-map .map-street.h2 { top: 200px; }
+
+.map-close-btn {
+    position: absolute; top: 12px; right: 12px;
+    width: 36px; height: 36px; background: white; border-radius: 50%;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.map-close-btn svg { width: 16px; height: 16px; stroke: #64748b; }
+
+.details-content {
+    padding: 20px;
+    padding-bottom: 40px; /* Единый отступ, без перекосов */
+}
+
+.detail-title   { font-size: 22px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+.detail-address { font-size: 14px; color: #64748b; margin-bottom: 16px; }
+
+.status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 12px;
+    font-size: 13px; font-weight: 600; margin-bottom: 20px;
+}
+.status-badge.free { background: #dcfce7; color: #15803d; }
+.status-badge.busy { background: #fee2e2; color: #b91c1c; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; }
+.status-badge.free  .status-dot { background: #22c55e; }
+.status-badge.busy  .status-dot { background: #ef4444; }
+
+.info-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.info-card {
+    background: white; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.info-card-label { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+.info-card-value { font-size: 24px; font-weight: 700; color: #0ea5e9; }
+.info-card-unit  { font-size: 12px; color: #64748b; }
+
+.amenities-title { font-size: 16px; font-weight: 600; color: #0f172a; margin-bottom: 12px; }
+.amenities { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+.amenity-tag { padding: 8px 14px; background: #f1f5f9; border-radius: 16px; font-size: 12px; color: #334155; }
+
+.time-selection-title { font-size: 16px; font-weight: 600; color: #0f172a; margin-bottom: 12px; }
+.time-options { display: flex; gap: 10px; }
+.time-option {
+    flex: 1; padding: 12px 8px;
+    background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px;
+    text-align: center; cursor: pointer; transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+.time-option:hover:not(.disabled) { border-color: #0ea5e9; }
+.time-option.selected { background: #0ea5e9; border-color: #0ea5e9; color: white; }
+.time-option.selected .time-price { color: #e0f2fe; }
+.time-option.disabled { opacity: 0.5; cursor: not-allowed; background: #f8fafc; }
+
+.time-duration { font-size: 14px; font-weight: 600; color: #0f172a; display: block; margin-bottom: 4px; }
+.time-option.selected .time-duration { color: white; }
+.time-price { font-size: 12px; color: #64748b; display: block; }
+
+/* Кнопка оплаты в обычном потоке, строго под тарифами */
+.pay-button-wrapper {
+    padding-top: 24px;
+    margin-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+.pay-button-wrapper .btn-primary {
+    width: 100%;
+    margin: 0;
+}
+
+/* =========================================
+   9. SUCCESS SCREEN (SCREEN 3)
+   ========================================= */
+.success-screen { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    padding: 0 20px 40px; 
+    width: 100%; /* Гарантирует масштаб как на других экранах */
+}
+.success-circle-wrap { margin-top: 40px; margin-bottom: 24px; }
+.success-circle {
+    width: 120px; height: 120px; background: #dcfce7; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes scaleIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.checkmark-svg { width: 60px; height: 60px; }
+
+.success-title    { font-size: 26px; font-weight: 700; color: #0f172a; margin-bottom: 8px; text-align: center; }
+.success-subtitle { font-size: 15px; color: #64748b; margin-bottom: 32px; text-align: center; }
+
+.receipt-card {
+    width: 100%; background: white; border: 1px solid #e2e8f0;
+    border-radius: 16px; padding: 20px; margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+.receipt-label  { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+.receipt-value  { font-size: 17px; font-weight: 600; color: #0f172a; margin-bottom: 16px; }
+.receipt-divider { height: 1px; background: #f1f5f9; margin: 4px 0 16px; }
+.receipt-row { display: flex; justify-content: space-between; align-items: center; }
+.receipt-row .label { font-size: 14px; font-weight: 600; color: #0f172a; }
+.receipt-row .value { font-size: 14px; color: #64748b; }
+
+.timer-block {
+    width: 100%; background: #f0f9ff; border: 1px solid #bae6fd;
+    border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 28px;
+}
+.timer-label { font-size: 11px; font-weight: 700; color: #0ea5e9; letter-spacing: 1px; margin-bottom: 8px; }
+.timer-value { font-size: 40px; font-weight: 700; color: #0284c7; font-variant-numeric: tabular-nums; }
+
+.success-actions { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.btn-secondary {
+    width: 100%; height: 52px; background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 12px; color: #0f172a; font-size: 15px; font-weight: 600;
+    font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.2s;
+}
+.btn-secondary:hover { background: #e2e8f0; }
+.btn-secondary:active { transform: scale(0.98); }
+
+/* =========================================
+   10. TOAST NOTIFICATION
+   ========================================= */
+.toast {
+    position: fixed; top: 20px; left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: #ef4444; color: white; padding: 14px 24px;
+    border-radius: 12px; font-size: 14px; font-weight: 600;
+    box-shadow: 0 4px 20px rgba(239,68,68,0.3);
+    z-index: 1000; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    max-width: 90%; text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+/* =========================================
+   11. РЕЖИМ ПРОДЛЕНИЯ (EXTEND MODE)
+   ========================================= */
+.details-content.extend-mode {
+    background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+    border-top: 3px solid #0ea5e9;
+}
+
+.details-content.extend-mode .detail-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.details-content.extend-mode .detail-title::before {
+    content: '↻';
+    font-size: 18px;
+    color: #0ea5e9;
+}
+
+.extend-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    width: fit-content;
+}
+
+.extend-badge svg {
+    width: 14px;
+    height: 14px;
+    stroke: #0369a1;
+}
+
+/* Подсветка кнопок времени в режиме продления */
+.extend-mode .time-option.selected {
+    background: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+}

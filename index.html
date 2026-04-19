@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Парковка — Поиск и оплата</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="alert">
+        <span id="toastMessage">Парковка полностью занята</span>
+    </div>
+
+    <!-- ===== SCREEN 1: MAP ===== -->
+    <main class="screen active" id="screen1">
+        <div class="search-bar" role="search">
+            <div class="search-icon" aria-hidden="true"></div>
+            <span>Поиск адреса или парковки...</span>
+        </div>
+
+        <div class="map-area" role="application">
+            <div class="map-street h1"></div>
+            <div class="map-street h2"></div>
+            <div class="map-street v1"></div>
+            <div class="map-street v2"></div>
+
+            <div class="user-location" style="top: 220px; left: 180px;" aria-label="Ваше местоположение"></div>
+
+            <!-- Маркеры парковок -->
+            <div class="parking-marker free" style="top: 80px; left: 70px;" onclick="goToDetails('Парковка №42', 'ул. Пушкина, д. 10', '5', '50 ₽/час', true)">P</div>
+            <div class="parking-marker free" style="top: 160px; left: 270px;" onclick="goToDetails('Парковка №15', 'ул. Ленина, д. 5', '8', '40 ₽/час', true)">P</div>
+            <div class="parking-marker busy" style="top: 50px; left: 140px;" onclick="goToDetails('Парковка №7', 'пр. Мира, д. 22', '0', '60 ₽/час', false)">P</div>
+            <div class="parking-marker busy" style="top: 310px; left: 290px;" onclick="goToDetails('Парковка №31', 'ул. Гагарина, д. 3', '0', '35 ₽/час', false)">P</div>
+            <div class="parking-marker free" style="top: 260px; left: 40px;" onclick="goToDetails('Парковка №88', 'ул. Садовая, д. 17', '3', '45 ₽/час', true)">P</div>
+
+            <button class="fab" title="Геолокация" aria-label="Геолокация">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title">Рядом с вами</div>
+            <div class="sheet-subtitle">Найдено 12 свободных мест</div>
+            <div class="filters">
+                <button class="filter-chip active">Все</button>
+                <button class="filter-chip">Бесплатно</button>
+                <button class="filter-chip">Крытая</button>
+                <button class="filter-chip">С зарядкой</button>
+            </div>
+            <button class="btn-primary" onclick="document.querySelector('.parking-marker.free').click()">Найти ближайшую</button>
+        </div>
+    </main>
+
+    <!-- ===== SCREEN 2: DETAILS ===== -->
+    <main class="screen hidden-right" id="screen2">
+        <header class="header">
+            <button class="back-btn" onclick="goBack()" aria-label="Назад">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+            </button>
+            <span class="header-title">Детали парковки</span>
+        </header>
+
+        <div class="details-map">
+            <div class="map-street h1"></div>
+            <div class="map-street h2"></div>
+            <div class="map-street v1" style="left:150px"></div>
+            <div class="user-location" style="top:100px; left:170px;" aria-label="Ваше местоположение"></div>
+            <button class="map-close-btn" onclick="goBack()" aria-label="Закрыть">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="details-content">
+            <div class="detail-title" id="detailName">Парковка №42</div>
+            <div class="detail-address" id="detailAddress">ул. Пушкина, д. 10 • 200м от вас</div>
+            
+            <div class="status-badge" id="statusBadge">
+                <div class="status-dot"></div>
+                Свободно мест: <span id="detailFree">5</span>
+            </div>
+
+            <div class="info-cards">
+                <div class="info-card">
+                    <div class="info-card-label">Тариф</div>
+                    <div class="info-card-value" id="detailPrice">50 ₽</div>
+                    <div class="info-card-unit">за час</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-label">Режим работы</div>
+                    <div class="info-card-value" style="color:#0f172a;">24/7</div>
+                    <div class="info-card-unit">Круглосуточно</div>
+                </div>
+            </div>
+
+            <div class="amenities-title">Удобства</div>
+            <div class="amenities">
+                <span class="amenity-tag">🛡️ Охрана</span>
+                <span class="amenity-tag">📹 Видеонаблюдение</span>
+                <span class="amenity-tag">⚡ Электрозарядка</span>
+            </div>
+
+            <div class="time-selection-title">Выберите время стоянки</div>
+            <div class="time-options" id="timeOptions">
+                <button class="time-option" onclick="selectTime(this, 1)" data-hours="1">
+                    <span class="time-duration">1 час</span>
+                    <span class="time-price" id="price1">50 ₽</span>
+                </button>
+                <button class="time-option selected" onclick="selectTime(this, 2)" data-hours="2">
+                    <span class="time-duration">2 часа</span>
+                    <span class="time-price" id="price2">100 ₽</span>
+                </button>
+                <button class="time-option" onclick="selectTime(this, 3)" data-hours="3">
+                    <span class="time-duration">3 часа</span>
+                    <span class="time-price" id="price3">150 ₽</span>
+                </button>
+            </div>
+            <div class="pay-button-wrapper">
+            <button class="btn-primary" id="payBtn" onclick="handlePay()">
+                Оплатить <span id="totalPrice">100 ₽</span>
+            </button>
+        </div>
+    </div>
+    </main>
+
+    <!-- ===== SCREEN 3: SUCCESS ===== -->
+    <main class="screen hidden-right" id="screen3">
+        <header class="header">
+            <button class="back-btn" onclick="goToMap()" aria-label="Вернуться на карту">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+            </button>
+            <span class="header-title">Успешная оплата</span>
+        </header>
+
+        <div class="success-screen">
+            <div class="success-circle-wrap">
+                <div class="success-circle">
+                    <svg class="checkmark-svg" viewBox="0 0 60 60" fill="none">
+                        <path d="M15 30 L25 40 L45 20" stroke="#22c55e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="success-title">Оплачено!</div>
+            <div class="success-subtitle">Ваше место забронировано</div>
+
+            <div class="receipt-card">
+                <div class="receipt-label">Парковка</div>
+                <div class="receipt-value" id="receiptName">Парковка №42</div>
+                <div class="receipt-label">Адрес</div>
+                <div class="receipt-value" style="margin-bottom:0" id="receiptAddress">ул. Пушкина, д. 10</div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-row">
+                    <span class="label">Сумма</span>
+                    <span class="value" id="receiptPrice" style="font-weight:700; color:#0ea5e9;">100 ₽</span>
+                </div>
+                <div class="receipt-row" style="margin-top:8px;">
+                    <span class="label">Действует до</span>
+                    <span class="value" id="receiptUntil">14:30</span>
+                </div>
+            </div>
+
+            <div class="timer-block">
+                <div class="timer-label">ОСТАЛОСЬ ВРЕМЕНИ</div>
+                <div class="timer-value" id="timerDisplay">02:00:00</div>
+            </div>
+
+            <div class="success-actions">
+                <button class="btn-primary" onclick="goToMap()">Вернуться на карту</button>
+                <button class="btn-secondary">Продлить время</button>
+            </div>
+        </div>
+    </main>
+<script src="script.js"></script>
+</body>
+</html>
